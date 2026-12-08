@@ -6,10 +6,12 @@ Có hai trang, mỗi trang một bài 8 câu:
 
 | Trang | Link | File | Màu |
 |-------|------|------|-----|
-| Bé trai | https://caythongcuacon.vercel.app/be-trai/ | `be-trai/index.html` | Xanh dương |
-| Bé gái | https://caythongcuacon.vercel.app/be-gai/ | `be-gai/index.html` | Hồng |
+| Bé trai | https://caythongcuabe.truongthuongit.name.vn/be-trai/ | `be-trai/index.html` | Xanh dương |
+| Bé gái | https://caythongcuabe.truongthuongit.name.vn/be-gai/ | `be-gai/index.html` | Hồng |
 
-Link gốc https://caythongcuacon.vercel.app tự chuyển sang trang bé trai, link cũ `/be-2/` tự chuyển sang `/be-gai/` (khai báo trong `vercel.json`).
+Link gốc https://caythongcuabe.truongthuongit.name.vn tự chuyển sang trang bé trai, link cũ `/be-2/` tự chuyển sang `/be-gai/` (khai báo trong `vercel.json`).
+
+Tên miền `caythongcuabe.truongthuongit.name.vn` trỏ về Vercel bằng một bản ghi CNAME đặt ở trang quản lý DNS của tên miền. Link cũ https://caythongcuacon.vercel.app vẫn chạy như trước. Tiến độ của bé lưu trên máy theo từng địa chỉ, nên ai đang dùng link cũ thì cứ dùng tiếp link cũ.
 
 Mỗi trang lưu tên, ảnh, tiến độ và sao chăm chỉ riêng (tiền tố `xm_` và `xm2_` trong localStorage), nên hai bé dùng chung một máy cũng không lẫn.
 
