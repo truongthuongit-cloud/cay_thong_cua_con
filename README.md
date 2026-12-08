@@ -6,12 +6,12 @@ Có hai trang, mỗi trang một bài 8 câu:
 
 | Trang | Link | File |
 |-------|------|------|
-| Bé trai | https://caythongcuacon.vercel.app/be-trai | `index.html` |
+| Bé trai | https://caythongcuacon.vercel.app/be-trai/ | `be-trai/index.html` |
 | Bé gái | https://caythongcuacon.vercel.app/be-gai/ | `be-gai/index.html` |
 
-Link gốc https://caythongcuacon.vercel.app vẫn mở trang bé trai (`/be-trai` là đường dẫn phụ khai báo trong `vercel.json`). Link cũ `/be-2/` tự chuyển sang `/be-gai/`.
+Link gốc https://caythongcuacon.vercel.app tự chuyển sang trang bé trai, link cũ `/be-2/` tự chuyển sang `/be-gai/` (khai báo trong `vercel.json`).
 
-Mỗi trang lưu tên, ảnh và tiến độ riêng (tiền tố `xm_` và `xm2_` trong localStorage), nên hai bé dùng chung một máy cũng không lẫn.
+Mỗi trang lưu tên, ảnh, tiến độ và sao chăm chỉ riêng (tiền tố `xm_` và `xm2_` trong localStorage), nên hai bé dùng chung một máy cũng không lẫn.
 
 ## 8 câu của bé trai
 
@@ -46,23 +46,37 @@ Câu tiếng Anh theo bài của Teacher Emie, lớp C.
 1. Nhập **tên của con** ở phần cài đặt cuối trang, câu 2 sẽ thành "My name is …" với tên con.
 2. Bấm **🔊 Nghe** (hoặc **🐢 Chậm**) để con nghe câu mẫu, chữ được tô sáng theo giọng đọc.
 3. Con nói theo. Ba mẹ nghe thấy đúng thì bấm **⭐ Con nói được!** để treo châu.
-4. **🎬 Diễn thử cả bài** đọc lần lượt 8 câu và chừa thời gian cho con nói sau mỗi câu.
-5. **↺ Tập lại từ đầu** xóa tiến độ (có nút hoàn tác trong vài giây).
+4. **🎙️ Thu giọng con**: con nói, bấm "Dừng thu" (tối đa 8 giây), trang phát lại ngay. Sau đó có **▶️ Nghe con** và **🔁 Mẫu rồi tới con** để so với câu mẫu. Bản thu chỉ giữ trong lúc mở trang, không lưu và không gửi đi đâu.
+5. **🎬 Diễn thử cả bài** đọc lần lượt 8 câu và chừa thời gian cho con nói sau mỗi câu.
+6. **↺ Tập lại từ đầu** xóa tiến độ (có nút hoàn tác trong vài giây).
 
 Cài đặt khác:
 
+- **Ngày diễn:** trang hiện "Còn N ngày nữa là diễn!". Mỗi ngày con tập đủ 8 câu được một **ngôi sao chăm chỉ**. Sang ngày mới cây thông tự trống lại để con treo châu từ đầu.
 - **Ảnh của con:** ảnh nằm trên đỉnh cây, đội mũ Noel, hiện lên chúc mừng và in trên bằng khen. Ảnh chỉ lưu trong trình duyệt của máy đang dùng, không tải lên đâu cả.
-- **Giọng cô giáo, tốc độ đọc, nhạc và đèn** chọn được ở phần cài đặt.
-- **Tiến độ** được lưu trong trình duyệt, mở lại vẫn còn.
+- **Tốc độ đọc, nhạc và đèn** chọn được ở phần cài đặt.
+- **Dùng không cần mạng:** mở link một lần là máy lưu lại. Có thể thêm vào màn hình chính như một app (Android: nút "Thêm vào màn hình chính"; iPhone: Safari → Chia sẻ → "Thêm vào MH chính").
 
 ## Giọng đọc và micro
 
-- Trên trang web thường (như link Vercel ở trên), trang dùng giọng tiếng Anh có sẵn của trình duyệt. Bốn nút giọng nghe giống nhau, và ba mẹ chấm bằng tay.
-- Khi mở trang dưới dạng artifact trên Claude, trang có thêm giọng cô giáo của Claude và **nhận diện giọng nói**: bật "Máy tự nghe con nói" thì máy tự treo châu khi nghe đúng khoảng 60% số từ.
+- **Giọng mẫu thu sẵn:** câu nào có file trong `audio/` thì trang phát file đó. Xem [audio/README.md](audio/README.md) để biết cần thu những câu nào và cách thêm vào.
+- Câu chưa có file thì trang dùng giọng tiếng Anh có sẵn của máy.
+- Khi mở trang dưới dạng artifact trên Claude, trang có thêm bốn giọng cô giáo của Claude và **nhận diện giọng nói**: bật "Máy tự nghe con nói" thì máy tự treo châu khi nghe đúng khoảng 60% số từ.
 
 ## Cấu trúc
 
-Mỗi trang nằm gọn trong một file HTML (HTML, CSS, JavaScript thuần), không cần build. Mở trực tiếp file trong trình duyệt cũng chạy được. Hai file giống nhau, chỉ khác danh sách câu `S`, tiền tố lưu trữ `NS`, dòng ghi nguồn ở cuối trang và màu (bé trai nền xanh dương, bé gái nền hồng); sửa giao diện thì nhớ sửa cả hai.
+HTML, CSS, JavaScript thuần, không cần build.
+
+| File | Vai trò |
+|------|---------|
+| `app.js`, `app.css` | Code và giao diện chung cho mọi bé |
+| `be-trai/index.html`, `be-gai/index.html` | Trang của từng bé: chỉ khai báo `window.KID` (màu `kid`, tiền tố lưu trữ `ns`, dòng ghi nguồn `credit`, 8 câu `sentences`), thẻ xem trước khi gửi link và manifest |
+| `be-*/manifest.webmanifest`, `sw.js` | Thêm vào màn hình chính, dùng không cần mạng |
+| `img/` | Hình xem trước khi gửi link (`og-*.png`) và icon; vẽ lại bằng `tools/make-images.ps1` |
+| `audio/` | Giọng đọc mẫu thu sẵn |
+| `index.html` | Trang chọn bé khi mở file trực tiếp trên máy (trên Vercel link gốc chuyển sang bé trai) |
+
+Thêm bé mới: chép một thư mục `be-*`, đổi `kid`/`ns`/`sentences`, thêm màu cho `data-kid` mới trong `app.css`, thêm trang vào `CORE` của `sw.js`.
 
 ## Deploy
 

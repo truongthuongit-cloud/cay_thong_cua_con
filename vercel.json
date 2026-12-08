@@ -1,10 +1,11 @@
 {
-  "rewrites": [
-    { "source": "/be-trai", "destination": "/index.html" },
-    { "source": "/be-trai/", "destination": "/index.html" }
-  ],
+  "trailingSlash": true,
   "redirects": [
-    { "source": "/be-2", "destination": "/be-gai/", "permanent": false },
-    { "source": "/be-2/", "destination": "/be-gai/", "permanent": false }
+    { "source": "/", "destination": "/be-trai/", "permanent": false },
+    { "source": "/be-2/:path*", "destination": "/be-gai/", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/audio/index.json", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ]
 }

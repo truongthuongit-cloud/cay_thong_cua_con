@@ -1,0 +1,132 @@
+/* Cây thông của con — giao diện chung cho mọi bé.
+   VOICE: warm, playful, big and simple — a parent and a 4-year-old on the sofa.
+   IDEA: an advent tree you decorate; every sentence said hangs one ornament.
+   Màu riêng từng bé nằm trong :root[data-kid=...]; trang của bé đặt data-kid trên thẻ <html>. */
+:root{color-scheme:light dark;--snow:#fff;--gold:#f6b93b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+/* bé trai: xanh dương */
+:root[data-kid=trai]{--bg:light-dark(#1f5fae,#0b2547);--bg2:light-dark(#184c8c,#071a33);--card:light-dark(#f5f9ff,#13243d);--ink:light-dark(#18263a,#eef4fb);--soft:light-dark(#56657a,#a9bccf);--red:#d7263d;--line:light-dark(#d8e4f3,#24405f);
+  --headp:#dbe9fb;--gest:light-dark(#eaf2fd,#1a3354);--acc:#1f6fbf;--navb:light-dark(#e3ecf8,#213a5c);--modal:rgba(5,16,35,.75);--certbg:#f5f9ff;--certink:#18263a;--certh:#1f5fae;--certred:#d7263d;--boxp:#d6e6fa;--foot:#b9d2f0;--garline:#1b3f6e;--flash:light-dark(#2a70c4,#0f3160)}
+/* bé gái: hồng */
+:root[data-kid=gai]{--bg:light-dark(#c2417a,#4a1030);--bg2:light-dark(#a3325f,#360a23);--card:light-dark(#fff5f9,#3a1428);--ink:light-dark(#3a1a2a,#fbeef4);--soft:light-dark(#7a5a6a,#d9b3c6);--red:#d81b60;--line:light-dark(#f3d6e3,#5a2a42);
+  --headp:#ffe3ef;--gest:light-dark(#fde8f1,#4a1a33);--acc:#a0306a;--navb:light-dark(#f6e1ea,#542038);--modal:rgba(40,6,22,.75);--certbg:#fff5f9;--certink:#3a1a2a;--certh:#b0285f;--certred:#d81b60;--boxp:#ffe0ec;--foot:#ffd0e2;--garline:#7a1f4a;--flash:light-dark(#d6578f,#5e1840)}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--snow);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.say{font-family:Fredoka,Nunito,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:10px 18px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding:clamp(20px,4vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* đầu trang + cây */
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,40px);align-items:center}
+.head h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.head p{margin:0;color:var(--headp)}
+.count{display:inline-block;margin-top:10px;background:rgba(255,255,255,.16);border-radius:99px;padding:6px 16px;font-weight:800;font-size:18px}
+.treewrap{position:relative;aspect-ratio:1/1.1;max-height:520px;margin:0 auto;width:100%}
+.treewrap svg{width:100%;height:100%;display:block}
+.orn{transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s;transform-box:fill-box;transform-origin:center}
+.orn.off{opacity:.22;transform:scale(.6)}
+.star{transition:fill .5s,filter .5s}
+.lit .star{fill:var(--gold);filter:drop-shadow(0 0 14px #ffd76a)}
+.tphoto{opacity:.6;transition:opacity .5s,filter .5s}
+.lit .tphoto{opacity:1;filter:drop-shadow(0 0 12px #ffd76a)}
+.lit .bulb{animation:tw 1.2s infinite alternate}
+@keyframes tw{to{opacity:.35}}
+.party .bulb{animation:flash .6s ease-in-out infinite alternate}
+.party .orn:not(.off) circle:first-of-type{animation:glow .7s ease-in-out infinite alternate}
+@keyframes flash{0%{opacity:1}100%{opacity:.1}}
+@keyframes glow{to{filter:brightness(1.6) drop-shadow(0 0 8px #fff)}}
+.garland{position:fixed;left:0;right:0;top:0;height:26px;display:flex;justify-content:space-around;pointer-events:none;z-index:15;opacity:0;transition:opacity .3s}
+.garland::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--garline)}
+.garland i{width:12px;height:16px;border-radius:50% 50% 45% 45%;margin-top:6px;background:var(--c);box-shadow:0 0 12px var(--c);animation:flash .7s ease-in-out infinite alternate}
+.garland i:nth-child(2n){animation-delay:.35s}
+body.party .garland{opacity:1}
+body.party{animation:bgflash 1.4s ease-in-out infinite alternate}
+@keyframes bgflash{to{background:var(--flash)}}
+.flake{position:fixed;top:-30px;z-index:16;pointer-events:none;font-size:22px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.prog{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:800}
+.bar{flex:1;height:14px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe08a);transition:width .5s}
+.days{margin-top:10px;font-size:15px;color:var(--headp)}
+.days b{color:#fff}
+.dstars{letter-spacing:1px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.treewrap{max-height:330px}}
+
+/* thẻ câu */
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 40px rgba(0,0,0,.25);position:relative}
+.num{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;font:700 22px Fredoka,sans-serif}
+.pic{font-size:clamp(56px,9vw,84px);line-height:1;float:right}
+.say{font-size:clamp(30px,4.6vw,44px);line-height:1.1;font-weight:700;margin:18px 0 8px;text-wrap:balance}
+.say .w{display:inline-block;border-radius:8px;padding:0 2px;transition:background .2s}
+.say .w.on{background:#ffe08a;color:#1d2a22}
+.vn{color:var(--soft);margin:0 0 4px}
+.gest{background:var(--gest);border-radius:14px;padding:10px 14px;margin:12px 0 16px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.b-play{background:var(--red);color:#fff;flex:1 1 150px}
+.b-slow{background:light-dark(#fde7ea,#3a1d22);color:light-dark(#9d1328,#ffb3bd);flex:1 1 120px}
+.b-rec{background:var(--acc);color:#fff;flex:1 1 100%}
+.b-rec.rec{background:var(--red);animation:pulse 1s infinite}
+.b-mine{background:var(--navb);color:var(--ink);flex:1 1 140px}
+.b-ok{background:var(--gold);color:#3b2600;flex:1 1 100%;font-size:20px;min-height:60px}
+.b-mic{background:var(--acc);color:#fff;flex:1 1 100%;min-height:60px;font-size:19px}
+.b-mic.rec{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(215,38,61,.25)}}
+.heard{min-height:24px;margin-top:10px;font-size:15px;color:var(--soft)}
+.heard b{color:var(--ink)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.nav button{background:var(--navb);color:var(--ink);flex:1}
+.done-tag{position:absolute;top:18px;right:18px;background:var(--acc);color:#fff;border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px}
+
+/* chúc mừng + bằng khen */
+.burst{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;font-size:120px;opacity:0;z-index:20}
+.burst.go{animation:pop 1s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4)}}
+.burst.photo.go{animation:popP 1.9s ease-out}
+@keyframes popP{0%{opacity:0;transform:scale(.3) rotate(-12deg)}18%{opacity:1;transform:scale(1.08) rotate(4deg)}28%{transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+.hero{display:grid;justify-items:center;gap:10px}
+.face{position:relative;width:min(220px,48vw);aspect-ratio:1}
+.face img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:7px solid var(--gold);box-shadow:0 0 0 7px var(--red),0 0 40px #ffd76a}
+.face svg{position:absolute;left:-6%;top:-38%;width:78%;transform:rotate(-18deg)}
+.hero b{font:700 clamp(28px,6vw,44px) Fredoka,sans-serif;color:#fff;background:var(--red);padding:4px 22px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.mini{width:36px;height:36px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);vertical-align:middle;margin-right:6px}
+.modal{position:fixed;inset:0;background:var(--modal);display:none;place-items:center;z-index:30;padding:16px}
+.modal.open{display:grid}
+.cert{background:var(--certbg);color:var(--certink);border-radius:28px;padding:28px 22px;max-width:440px;width:100%;text-align:center;border:8px double var(--certred);position:relative}
+.cert h2{font-family:Fredoka;font-size:clamp(26px,6vw,34px);line-height:1.1;margin:8px 0;color:var(--certh)}
+.cert .face{margin:26px auto 8px;width:170px}
+.cert .stars{font-size:26px;letter-spacing:2px;margin:6px 0}
+.cert p{margin:4px 0}
+.cert .nm{font:700 30px Fredoka,sans-serif;color:var(--certred)}
+.cert button{margin-top:14px;background:var(--certh);color:#fff}
+
+/* danh sách 8 câu */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.chip{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.1);color:#fff;border:2px solid transparent;border-radius:18px;padding:12px 14px;min-height:64px}
+.chip.cur{border-color:var(--gold);background:rgba(255,255,255,.18)}
+.chip .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-family:Fredoka}
+.chip.ok .n{background:var(--gold);color:#3b2600}
+.chip span:last-child{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.row h2{margin:0;font-size:28px;flex:1 1 auto}
+.b-show{background:var(--gold);color:#3b2600}
+.b-ghost{background:rgba(255,255,255,.14);color:#fff}
+
+/* cài đặt */
+.set{background:var(--bg2)}
+.set .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.box{background:rgba(255,255,255,.08);border-radius:20px;padding:18px}
+.box h3{margin:0 0 8px;font-family:Fredoka;font-size:20px}
+.box p{margin:6px 0 0;font-size:15px;color:var(--boxp)}
+label.l{display:block;font-weight:700;margin-bottom:6px}
+input[type=text],input[type=date]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.15);color:#fff;color-scheme:dark}
+.sw{display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer;min-height:44px}
+.sw input{width:26px;height:26px;accent-color:var(--gold)}
+.speed{display:flex;gap:8px;flex-wrap:wrap}
+.speed button{background:rgba(255,255,255,.14);color:#fff;min-width:70px}
+.speed button.on{background:var(--gold);color:#3b2600}
+.foot{font-size:14px;color:var(--foot);margin-top:18px}

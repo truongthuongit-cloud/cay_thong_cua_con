@@ -1,0 +1,15 @@
+{
+  "name": "Cây thông của bé trai",
+  "short_name": "Cây thông bé trai",
+  "description": "Bé tập nói 8 câu tiếng Anh Giáng sinh.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f5fae",
+  "theme_color": "#1f5fae",
+  "icons": [
+    { "src": "../img/icon-trai-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "../img/icon-trai-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
