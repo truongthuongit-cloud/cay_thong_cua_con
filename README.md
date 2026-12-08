@@ -6,8 +6,10 @@ Có hai trang, mỗi trang một bài 8 câu:
 
 | Trang | Link | File |
 |-------|------|------|
-| Bé trai | https://caythongcuacon.vercel.app | `index.html` |
-| Bé thứ hai | https://caythongcuacon.vercel.app/be-2/ | `be-2/index.html` |
+| Bé trai | https://caythongcuacon.vercel.app/be-trai | `index.html` |
+| Bé gái | https://caythongcuacon.vercel.app/be-gai/ | `be-gai/index.html` |
+
+Link gốc https://caythongcuacon.vercel.app vẫn mở trang bé trai (`/be-trai` là đường dẫn phụ khai báo trong `vercel.json`). Link cũ `/be-2/` tự chuyển sang `/be-gai/`.
 
 Mỗi trang lưu tên, ảnh và tiến độ riêng (tiền tố `xm_` và `xm2_` trong localStorage), nên hai bé dùng chung một máy cũng không lẫn.
 
@@ -26,7 +28,7 @@ Mỗi trang lưu tên, ảnh và tiến độ riêng (tiền tố `xm_` và `xm2
 
 Câu tiếng Anh theo bài của Teacher Emie, lớp C.
 
-## 8 câu của bé thứ hai
+## 8 câu của bé gái
 
 | # | Tiếng Anh | Nghĩa | Cử chỉ |
 |---|-----------|-------|--------|

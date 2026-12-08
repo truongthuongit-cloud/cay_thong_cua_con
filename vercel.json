@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/be-trai", "destination": "/index.html" },
+    { "source": "/be-trai/", "destination": "/index.html" }
+  ],
+  "redirects": [
+    { "source": "/be-2", "destination": "/be-gai/", "permanent": false },
+    { "source": "/be-2/", "destination": "/be-gai/", "permanent": false }
+  ]
+}
