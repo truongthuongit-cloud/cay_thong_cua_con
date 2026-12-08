@@ -52,7 +52,7 @@ Câu tiếng Anh theo bài của Teacher Emie, lớp C.
 
 Cài đặt khác:
 
-- **Ngày diễn:** trang hiện "Còn N ngày nữa là diễn!". Mỗi ngày con tập đủ 8 câu được một **ngôi sao chăm chỉ**. Sang ngày mới cây thông tự trống lại để con treo châu từ đầu.
+- **Ngày diễn:** trang hiện "Còn N ngày nữa là diễn!". Mỗi ngày con nói được đủ 8 câu (bấm ⭐ cho từng câu, kể cả câu đã treo châu) là hái một **ngôi sao chăm chỉ** và mở bằng khen. Cây thông giữ nguyên các quả châu, chỉ xóa khi bấm "Tập lại từ đầu".
 - **Ảnh của con:** ảnh nằm trên đỉnh cây, đội mũ Noel, hiện lên chúc mừng và in trên bằng khen. Ảnh chỉ lưu trong trình duyệt của máy đang dùng, không tải lên đâu cả.
 - **Tốc độ đọc, nhạc và đèn** chọn được ở phần cài đặt.
 - **Dùng không cần mạng:** mở link một lần là máy lưu lại. Có thể thêm vào màn hình chính như một app (Android: nút "Thêm vào màn hình chính"; iPhone: Safari → Chia sẻ → "Thêm vào MH chính").

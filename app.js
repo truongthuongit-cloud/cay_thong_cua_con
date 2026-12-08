@@ -47,7 +47,7 @@ document.body.insertAdjacentHTML('afterbegin',`
       <h3>Ngày diễn</h3>
       <label class="l" for="showDate">Trang sẽ đếm ngược tới ngày này</label>
       <input type="date" id="showDate">
-      <p>Mỗi ngày con tập đủ 8 câu được một ngôi sao chăm chỉ. Sang ngày mới, cây thông trống lại để con treo châu từ đầu.</p>
+      <p>Mỗi ngày con nói được đủ 8 câu (bấm ⭐ cho từng câu, kể cả câu đã treo châu) là hái một ngôi sao chăm chỉ. Cây thông vẫn giữ nguyên các quả châu.</p>
     </div>
     <div class="box">
       <h3>Ảnh của con</h3>
@@ -136,21 +136,24 @@ function drawCount(){
   el.hidden=false;
   el.textContent=n===0?'🎭 Hôm nay là ngày diễn! Cố lên '+kid()+' ơi!':n===1?'🎭 Ngày mai diễn rồi!':'🎭 Còn '+n+' ngày nữa là diễn!';
 }
+/* sao chăm chỉ: trong một ngày con nói được (bấm ⭐) đủ cả 8 câu thì được một sao, cây thông không bị xóa */
+let todayDone=store.get('tdone',{d:'',s:[]});
+function todayCount(){return todayDone.d===today()?todayDone.s.length:0}
+function markToday(i){
+  const t=today();
+  if(todayDone.d!==t)todayDone={d:t,s:[]};
+  if(!todayDone.s.includes(i))todayDone.s.push(i);
+  store.set('tdone',todayDone);
+  if(todayDone.s.length===8&&!days.includes(t)){days.push(t);store.set('days',days);return true}
+  return false;
+}
 function drawDays(){
-  const n=days.length,el=$('days');
-  if(!n){el.innerHTML='Mỗi ngày tập đủ 8 câu được một <b>ngôi sao chăm chỉ</b>.';return}
-  el.innerHTML=`<b>Sao chăm chỉ:</b> <span class="dstars">${'⭐'.repeat(Math.min(n,14))}${n>14?' +'+(n-14):''}</span> ${n} ngày${days.includes(today())?' · hôm nay xong rồi ✓':''}`;
+  const n=days.length,el=$('days'),t=todayCount(),got=days.includes(today());
+  const tail=got?' · hôm nay xong rồi ✓':` · hôm nay ${t}/8 câu`;
+  if(!n){el.innerHTML='Mỗi ngày con nói được đủ 8 câu là hái một <b>ngôi sao chăm chỉ</b>'+(t?` (hôm nay ${t}/8)`:'')+'.';return}
+  el.innerHTML=`<b>Sao chăm chỉ:</b> <span class="dstars">${'⭐'.repeat(Math.min(n,14))}${n>14?' +'+(n-14):''}</span> ${n} ngày${tail}`;
 }
-/* sang ngày mới: cây trống lại để con tập tiếp */
-function newDayCheck(){
-  const t=today(),last=store.get('day',null);
-  if(last&&last!==t&&done.some(Boolean)){
-    gen++;stopRec();stopMic();stopSpeech();
-    done=[0,0,0,0,0,0,0,0];store.set('done',done);cur=0;store.set('cur',0);heardTxt='';
-    drawTree();drawStage();drawList();
-  }
-  store.set('day',t);drawCount();drawDays();
-}
+function newDayCheck(){drawCount();drawDays()}
 
 /* ---------- thẻ câu ---------- */
 function drawStage(){
@@ -190,27 +193,33 @@ function drawList(){
 function go(i){if(i<0||i>7)return;stopRec();stopMic();cur=i;heardTxt='';store.set('cur',cur);drawStage();drawList()}
 function award(i){
   const first=!done[i];
-  if(first){done[i]=1;store.set('done',done);store.set('day',today())}
+  if(first){done[i]=1;store.set('done',done)}
+  const newStar=markToday(i);
   const all=done.every(Boolean);
   const b=$('burst');
   const PR=['Giỏi quá','Tuyệt vời','Siêu quá','Hay lắm','Xuất sắc'];
   if(photo){b.innerHTML=`<div class="hero">${faceHTML()}<b>${esc(all?'Ngôi sao lớp C!':PR[i%PR.length]+', '+kid()+'!')}</b></div>`;b.classList.add('photo')}
   else{b.textContent=all?'🌟🎄🌟':'⭐';b.classList.remove('photo')}
   b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
-  drawTree();drawList();drawStage();
+  drawTree();drawList();drawStage();drawDays();
   const g=gen;
+  if(newStar&&!(all&&first)){
+    /* cây đã đầy từ hôm trước, hôm nay con nói lại đủ 8 câu: chúc mừng và mở bằng khen */
+    if(sfxOn){party(4000);snow(40);chime()}
+    setTimeout(()=>{if(g===gen)openCert()},1600);
+    return;
+  }
   if(all&&first){
-    if(!days.includes(today())){days.push(today());store.set('days',days)}
-    drawDays();
     const fin=()=>{if(g!==gen)return;speak('Yay! Merry Christmas'+(nameVal()?', '+nameVal():'')+'! You did it!',rate).then(()=>{if(g===gen)openCert()})};
     if(sfxOn){party(9000);snow(60);jingle().then(fin)}
     else fin();
   }else{
     if(sfxOn){party(1800);chime();snow(12)}
-    if(all)return;
+    /* chuyển tới câu kế tiếp chưa treo châu; cây đầy rồi thì tới câu hôm nay con chưa nói */
+    const todo=all?(j=>!(todayDone.d===today()&&todayDone.s.includes(j))):(j=>!done[j]);
     setTimeout(()=>{
       if(g!==gen||cur!==i)return;
-      for(let k=1;k<8;k++){const j=(i+k)%8;if(!done[j]){go(j);return}}
+      for(let k=1;k<8;k++){const j=(i+k)%8;if(todo(j)){go(j);return}}
     },1600);
   }
 }
