@@ -2,7 +2,8 @@
   "trailingSlash": true,
   "redirects": [
     { "source": "/", "destination": "/be-trai/", "permanent": false },
-    { "source": "/be-2/:path*", "destination": "/be-gai/", "permanent": false }
+    { "source": "/be-2", "destination": "/be-gai/", "permanent": false },
+    { "source": "/be-2/", "destination": "/be-gai/", "permanent": false }
   ],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
