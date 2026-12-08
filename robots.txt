@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://caythongcuabe.truongthuongit.name.vn/sitemap.xml
