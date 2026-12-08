@@ -2,9 +2,16 @@
 
 Trang web nhỏ giúp bé (khoảng 4 tuổi) tập nói 8 câu tiếng Anh cho buổi diễn Giáng sinh. Mỗi câu con nói được, cây thông được treo thêm một quả châu. Đủ 8 câu thì ngôi sao trên đỉnh sáng lên, có nhạc mừng và con nhận một bằng khen.
 
-**Mở trang:** https://caythongcuacon.vercel.app
+Có hai trang, mỗi trang một bài 8 câu:
 
-## 8 câu của bé
+| Trang | Link | File |
+|-------|------|------|
+| Bé trai | https://caythongcuacon.vercel.app | `index.html` |
+| Bé thứ hai | https://caythongcuacon.vercel.app/be-2/ | `be-2/index.html` |
+
+Mỗi trang lưu tên, ảnh và tiến độ riêng (tiền tố `xm_` và `xm2_` trong localStorage), nên hai bé dùng chung một máy cũng không lẫn.
+
+## 8 câu của bé trai
 
 | # | Tiếng Anh | Nghĩa | Cử chỉ |
 |---|-----------|-------|--------|
@@ -18,6 +25,19 @@ Trang web nhỏ giúp bé (khoảng 4 tuổi) tập nói 8 câu tiếng Anh cho 
 | 8 | Merry Christmas everyone | Chúc mọi người Giáng sinh vui vẻ | Giơ hai tay lên cao, cười thật tươi |
 
 Câu tiếng Anh theo bài của Teacher Emie, lớp C.
+
+## 8 câu của bé thứ hai
+
+| # | Tiếng Anh | Nghĩa | Cử chỉ |
+|---|-----------|-------|--------|
+| 1 | Hello everyone | Xin chào mọi người | Vẫy tay thật to |
+| 2 | My name is … | Tên con là … | Đặt tay lên ngực, chỉ vào mình |
+| 3 | We are from class C | Chúng con học lớp C | Dang hai tay, tay làm chữ C |
+| 4 | I feel happy | Con thấy vui lắm | Hai tay đặt lên má, cười thật tươi |
+| 5 | I like Christmas songs | Con thích bài hát Giáng sinh | Lắc lư theo nhạc, tay cầm micro tưởng tượng |
+| 6 | I wish for a new toy | Con ước có một món đồ chơi mới | Chắp hai tay trước ngực, nhắm mắt ước |
+| 7 | I wish everyone a happy day | Con chúc mọi người một ngày vui vẻ | Dang hai tay về phía mọi người |
+| 8 | Merry Christmas everyone | Chúc mọi người Giáng sinh vui vẻ | Giơ hai tay lên cao, cười thật tươi |
 
 ## Cách dùng
 
@@ -40,13 +60,11 @@ Cài đặt khác:
 
 ## Cấu trúc
 
-Toàn bộ trang nằm trong một file `index.html` (HTML, CSS, JavaScript thuần), không cần build. Mở trực tiếp file trong trình duyệt cũng chạy được.
+Mỗi trang nằm gọn trong một file HTML (HTML, CSS, JavaScript thuần), không cần build. Mở trực tiếp file trong trình duyệt cũng chạy được. Hai file giống nhau, chỉ khác danh sách câu `S`, tiền tố lưu trữ `NS` và dòng ghi nguồn ở cuối trang; sửa giao diện thì nhớ sửa cả hai.
 
 ## Deploy
 
-Trang được deploy lên Vercel dạng static site. Repo đã nối với Vercel, nên mỗi lần push lên nhánh `main` Vercel tự deploy bản mới lên https://caythongcuacon.vercel.app.
-
-Muốn deploy tay từ máy (không qua GitHub):
+Trang được deploy lên Vercel dạng static site, **deploy tay từ máy** (push lên GitHub không tự deploy, vì repo dùng chuẩn SHA-256 mà Vercel chưa clone được). Sau khi sửa, chạy trong thư mục repo:
 
 ```powershell
 vercel deploy --prod

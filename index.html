@@ -211,7 +211,9 @@ const S=[
 ];
 const ORN=[[200,118,'#d7263d'],[160,170,'#f6b93b'],[244,182,'#3aa0ff'],[130,240,'#f6b93b'],[214,232,'#d7263d'],[275,262,'#c45cff'],[112,312,'#d7263d'],[236,318,'#f6b93b']];
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{const v=localStorage.getItem('xm_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('xm_'+k,JSON.stringify(v))}catch(e){}}};
+/* mỗi trang (mỗi bé) lưu tiến độ, tên, ảnh riêng: hai trang cùng tên miền nên phải khác tiền tố */
+const NS='xm_';
+const store={get(k,d){try{const v=localStorage.getItem(NS+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}};
 const HATG='<path d="M10 92 Q40 10 120 6 Q150 40 158 92 Z" fill="#d7263d"/><path d="M60 40 Q90 18 120 6 Q128 30 132 60 Z" fill="#fff" opacity=".12"/><rect x="0" y="84" width="168" height="30" rx="15" fill="#fff"/><circle cx="124" cy="8" r="17" fill="#fff"/>';
 const HAT='<svg viewBox="-4 -12 176 130" aria-hidden="true">'+HATG+'</svg>';
 let photo=store.get('photo',null);
@@ -461,7 +463,7 @@ $('phIn').addEventListener('change',e=>{
   im.onerror=()=>{URL.revokeObjectURL(url)};
   im.src=url;e.target.value='';
 });
-$('phDel').onclick=()=>{photo=null;try{localStorage.removeItem('xm_photo')}catch(e){}drawPhotoUI();drawTree()};
+$('phDel').onclick=()=>{photo=null;try{localStorage.removeItem(NS+'photo')}catch(e){}drawPhotoUI();drawTree()};
 let certFrom=null;
 function closeCert(){
   if(!$('modal').classList.contains('open'))return;

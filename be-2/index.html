@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cây thông của con</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, big and simple — a parent and a 4-year-old on the sofa.
+   IDEA: an advent tree you decorate; every sentence said hangs one ornament.
+   PICTURE: a large SVG pine with 8 ornament hooks, star lights up at 8/8.
+   COLOUR and TYPE: pine green field, snow white, berry red, gold accent; Fredoka + Nunito.
+   LAYOUT: tree + current sentence card on top, 8 sentence chips below, settings at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#0f5a3c,#06291c);--bg2:light-dark(#0b4a31,#041d14);--card:light-dark(#fffaf2,#132f24);--ink:light-dark(#1d2a22,#f4efe4);--soft:light-dark(#5b6b60,#a9bdb0);--snow:#fff;--red:#d7263d;--gold:#f6b93b;--line:light-dark(#eadfcf,#24483a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--snow);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.say{font-family:Fredoka,Nunito,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:10px 18px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding:clamp(20px,4vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,40px);align-items:center}
+.head h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.head p{margin:0;color:#d6efe2}
+.treewrap{position:relative;aspect-ratio:1/1.1;max-height:520px;margin:0 auto;width:100%}
+.treewrap svg{width:100%;height:100%;display:block}
+.orn{transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s;transform-box:fill-box;transform-origin:center}
+.orn.off{opacity:.22;transform:scale(.6)}
+.star{transition:fill .5s,filter .5s}
+.lit .star{fill:var(--gold);filter:drop-shadow(0 0 14px #ffd76a)}
+.tphoto{opacity:.6;transition:opacity .5s,filter .5s}
+.lit .tphoto{opacity:1;filter:drop-shadow(0 0 12px #ffd76a)}
+.lit .bulb{animation:tw 1.2s infinite alternate}
+@keyframes tw{to{opacity:.35}}
+.party .bulb{animation:flash .6s ease-in-out infinite alternate}
+.party .orn:not(.off) circle:first-of-type{animation:glow .7s ease-in-out infinite alternate}
+@keyframes flash{0%{opacity:1}100%{opacity:.1}}
+@keyframes glow{to{filter:brightness(1.6) drop-shadow(0 0 8px #fff)}}
+.garland{position:fixed;left:0;right:0;top:0;height:26px;display:flex;justify-content:space-around;pointer-events:none;z-index:15;opacity:0;transition:opacity .3s}
+.garland::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:#2b5d44}
+.garland i{width:12px;height:16px;border-radius:50% 50% 45% 45%;margin-top:6px;background:var(--c);box-shadow:0 0 12px var(--c);animation:flash .7s ease-in-out infinite alternate}
+.garland i:nth-child(2n){animation-delay:.35s}
+body.party .garland{opacity:1}
+body.party{animation:bgflash 1.4s ease-in-out infinite alternate}
+@keyframes bgflash{to{background:light-dark(#137049,#0a3a28)}}
+.flake{position:fixed;top:-30px;z-index:16;pointer-events:none;font-size:22px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.prog{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:800}
+.bar{flex:1;height:14px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe08a);transition:width .5s}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.treewrap{max-height:330px}}
+</style>
+
+<section class="band">
+  <div class="top">
+    <div>
+      <div class="head">
+        <h1>Cây thông của con 🎄</h1>
+        <p>Con nói được câu nào thì cây được treo thêm một quả châu. Đủ 8 câu là ngôi sao trên đỉnh sẽ sáng!</p>
+      </div>
+      <div class="treewrap" id="treewrap">
+        <svg id="tree" viewBox="0 -20 400 440" role="img" aria-label="Cây thông với 8 quả châu"></svg>
+      </div>
+      <div class="prog"><span id="pcount">0/8</span><div class="bar"><i id="pbar"></i></div><span id="pmsg">⭐</span></div>
+    </div>
+
+    <div id="stage"></div>
+  </div>
+</section>
+
+<style>
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 40px rgba(0,0,0,.25);position:relative}
+.num{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;font:700 22px Fredoka,sans-serif}
+.pic{font-size:clamp(56px,9vw,84px);line-height:1;float:right}
+.say{font-size:clamp(30px,4.6vw,44px);line-height:1.1;font-weight:700;margin:18px 0 8px;text-wrap:balance}
+.say .w{display:inline-block;border-radius:8px;padding:0 2px;transition:background .2s}
+.say .w.on{background:#ffe08a;color:#1d2a22}
+.vn{color:var(--soft);margin:0 0 4px}
+.gest{background:light-dark(#eef7f1,#1b3d30);border-radius:14px;padding:10px 14px;margin:12px 0 16px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.b-play{background:var(--red);color:#fff;flex:1 1 150px}
+.b-slow{background:light-dark(#fde7ea,#3a1d22);color:light-dark(#9d1328,#ffb3bd);flex:1 1 120px}
+.b-ok{background:var(--gold);color:#3b2600;flex:1 1 100%;font-size:20px;min-height:60px}
+.b-mic{background:#1f7a52;color:#fff;flex:1 1 100%;min-height:60px;font-size:19px}
+.b-mic.rec{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(215,38,61,.25)}}
+.heard{min-height:24px;margin-top:10px;font-size:15px;color:var(--soft)}
+.heard b{color:var(--ink)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.nav button{background:light-dark(#efe7da,#21443a);color:var(--ink);flex:1}
+.done-tag{position:absolute;top:18px;right:18px;background:#1f7a52;color:#fff;border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px}
+.burst{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;font-size:120px;opacity:0;z-index:20}
+.burst.go{animation:pop 1s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4)}}
+.burst.photo.go{animation:popP 1.9s ease-out}
+@keyframes popP{0%{opacity:0;transform:scale(.3) rotate(-12deg)}18%{opacity:1;transform:scale(1.08) rotate(4deg)}28%{transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+.hero{display:grid;justify-items:center;gap:10px}
+.face{position:relative;width:min(220px,48vw);aspect-ratio:1}
+.face img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:7px solid var(--gold);box-shadow:0 0 0 7px var(--red),0 0 40px #ffd76a}
+.face svg{position:absolute;left:-6%;top:-38%;width:78%;transform:rotate(-18deg)}
+.hero b{font:700 clamp(28px,6vw,44px) Fredoka,sans-serif;color:#fff;background:var(--red);padding:4px 22px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.mini{width:36px;height:36px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);vertical-align:middle;margin-right:6px}
+.modal{position:fixed;inset:0;background:rgba(4,25,17,.75);display:none;place-items:center;z-index:30;padding:16px}
+.modal.open{display:grid}
+.cert{background:#fffaf2;color:#1d2a22;border-radius:28px;padding:28px 22px;max-width:440px;width:100%;text-align:center;border:8px double #d7263d;position:relative}
+.cert h2{font-family:Fredoka;font-size:clamp(26px,6vw,34px);line-height:1.1;margin:8px 0;color:#0f5a3c}
+.cert .face{margin:26px auto 8px;width:170px}
+.cert .stars{font-size:26px;letter-spacing:2px;margin:6px 0}
+.cert p{margin:4px 0}
+.cert .nm{font:700 30px Fredoka,sans-serif;color:#d7263d}
+.cert button{margin-top:14px;background:#0f5a3c;color:#fff}
+</style>
+
+<style>
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.chip{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.1);color:#fff;border:2px solid transparent;border-radius:18px;padding:12px 14px;min-height:64px}
+.chip.cur{border-color:var(--gold);background:rgba(255,255,255,.18)}
+.chip .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-family:Fredoka}
+.chip.ok .n{background:var(--gold);color:#3b2600}
+.chip span:last-child{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.row h2{margin:0;font-size:28px;flex:1 1 auto}
+.b-show{background:var(--gold);color:#3b2600}
+.b-ghost{background:rgba(255,255,255,.14);color:#fff}
+</style>
+
+<section class="band">
+  <div class="row">
+    <h2>8 câu của bé</h2>
+    <button class="b-show" id="showBtn">🎬 Diễn thử cả bài</button>
+    <button class="b-ghost" id="resetBtn">↺ Tập lại từ đầu</button>
+    <button class="b-ghost" id="certBtn" hidden>🏅 Xem bằng khen</button>
+  </div>
+  <div class="list" id="list"></div>
+</section>
+
+<style>
+.set{background:var(--bg2)}
+.set .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.box{background:rgba(255,255,255,.08);border-radius:20px;padding:18px}
+.box h3{margin:0 0 8px;font-family:Fredoka;font-size:20px}
+.box p{margin:6px 0 0;font-size:15px;color:#cfe5d8}
+label.l{display:block;font-weight:700;margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.15);color:#fff}
+.sw{display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer;min-height:44px}
+.sw input{width:26px;height:26px;accent-color:var(--gold)}
+.speed{display:flex;gap:8px;flex-wrap:wrap}
+.speed button{background:rgba(255,255,255,.14);color:#fff;min-width:70px}
+.speed button.on{background:var(--gold);color:#3b2600}
+.foot{font-size:14px;color:#a9cbb8;margin-top:18px}
+</style>
+
+<section class="band set">
+  <div class="grid">
+    <div class="box">
+      <h3>Tên của con</h3>
+      <label class="l" for="name">Dùng cho câu “My name is…”</label>
+      <input type="text" id="name" placeholder="Ví dụ: Bin" autocomplete="off">
+    </div>
+    <div class="box">
+      <h3>Ảnh của con</h3>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <img id="phPrev" alt="Ảnh của con" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:none">
+        <label class="b-show" style="display:inline-flex;align-items:center;border-radius:16px;min-height:48px;padding:10px 18px;font-weight:800;cursor:pointer">📷 Chọn ảnh<input type="file" id="phIn" accept="image/*" hidden></label>
+        <button class="b-ghost" id="phDel" hidden>Xóa ảnh</button>
+      </div>
+      <p>Ảnh mặt con sẽ nằm trên đỉnh cây thông, đội mũ Noel và hiện lên chúc mừng mỗi khi con nói được. Khi xong cả 8 câu, con nhận một bằng khen có ảnh. Ảnh chỉ lưu trên máy này, không gửi lên mạng.</p>
+    </div>
+    <div class="box">
+      <h3>Giọng cô giáo</h3>
+      <div class="speed" id="voices"></div>
+      <p id="voiceNote">Bấm vào một giọng để nghe thử. Mặc định là “Cô Mây”, giọng nữ nhẹ và trong.</p>
+      <label class="sw" style="margin-top:8px"><input type="checkbox" id="sfx" checked> Nhạc và đèn khi con nói được</label>
+    </div>
+    <div class="box">
+      <h3>Tốc độ đọc</h3>
+      <div class="speed" id="speed"></div>
+      <p>Nút “Chậm” trên thẻ luôn đọc chậm hơn mức này.</p>
+    </div>
+    <div class="box">
+      <h3>Máy tự nghe con nói</h3>
+      <label class="sw"><input type="checkbox" id="asr"> Bật nhận diện giọng nói</label>
+      <p id="asrNote">Mặc định tắt: ba mẹ nghe con nói rồi bấm “Con nói được”. Khi bật, máy nghe con nói và tự treo quả châu nếu nghe đúng khoảng 60% số từ. Máy nghe giọng trẻ nhỏ chưa chuẩn, nên ba mẹ vẫn có thể bấm chấm tay.</p>
+    </div>
+  </div>
+  <p class="foot">Tiến độ được lưu trên trình duyệt này. Câu tiếng Anh theo hình bài tập của lớp C.</p>
+</section>
+
+<div class="burst" id="burst">⭐</div>
+<div class="garland" id="garland" aria-hidden="true"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Bằng khen"><div class="cert" id="cert"></div></div>
+
+<script>
+{
+const S=[
+ {en:"Hello everyone",vn:"Xin chào mọi người",pic:"👋",g:"Vẫy tay thật to"},
+ {en:"My name is",vn:"Tên con là…",pic:"🙋",g:"Đặt tay lên ngực, chỉ vào mình"},
+ {en:"We are from class C",vn:"Chúng con học lớp C",pic:"🏫",g:"Dang hai tay ôm cả lớp, tay làm chữ C"},
+ {en:"I feel happy",vn:"Con thấy vui lắm",pic:"😊",g:"Hai tay đặt lên má, cười thật tươi"},
+ {en:"I like Christmas songs",vn:"Con thích bài hát Giáng sinh",pic:"🎶",g:"Lắc lư theo nhạc, tay cầm micro tưởng tượng"},
+ {en:"I wish for a new toy",vn:"Con ước có một món đồ chơi mới",pic:"🧸",g:"Chắp hai tay trước ngực, nhắm mắt ước"},
+ {en:"I wish everyone a happy day",vn:"Con chúc mọi người một ngày vui vẻ",pic:"🌞",g:"Dang hai tay về phía mọi người"},
+ {en:"Merry Christmas everyone",vn:"Chúc mọi người Giáng sinh vui vẻ",pic:"🎁",g:"Giơ hai tay lên cao, cười thật tươi"}
+];
+const ORN=[[200,118,'#d7263d'],[160,170,'#f6b93b'],[244,182,'#3aa0ff'],[130,240,'#f6b93b'],[214,232,'#d7263d'],[275,262,'#c45cff'],[112,312,'#d7263d'],[236,318,'#f6b93b']];
+const $=id=>document.getElementById(id);
+/* mỗi trang (mỗi bé) lưu tiến độ, tên, ảnh riêng: hai trang cùng tên miền nên phải khác tiền tố */
+const NS='xm2_';
+const store={get(k,d){try{const v=localStorage.getItem(NS+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}};
+const HATG='<path d="M10 92 Q40 10 120 6 Q150 40 158 92 Z" fill="#d7263d"/><path d="M60 40 Q90 18 120 6 Q128 30 132 60 Z" fill="#fff" opacity=".12"/><rect x="0" y="84" width="168" height="30" rx="15" fill="#fff"/><circle cx="124" cy="8" r="17" fill="#fff"/>';
+const HAT='<svg viewBox="-4 -12 176 130" aria-hidden="true">'+HATG+'</svg>';
+let photo=store.get('photo',null);
+const kid=()=>nameVal()||'con';
+const faceHTML=()=>`<div class="face"><img src="${photo}" alt="">${HAT}</div>`;
+let done=store.get('done',[0,0,0,0,0,0,0,0]),cur=store.get('cur',0),rate=store.get('rate',0.9),asrOn=false;
+let tts=null,dict=null,listening=false,heardTxt='',stopTimer=null,gen=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nameVal=()=>$('name').value.trim();
+const full=i=>i===1?(nameVal()?'My name is '+nameVal():'My name is …'):S[i].en;
+const spoken=i=>i===1?(nameVal()?'My name is '+nameVal():'My name is'):S[i].en;
+
+/* tree */
+function drawTree(){
+  const n=done.filter(Boolean).length;
+  let h='<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#2fa36b"/><stop offset=".55" stop-color="#1f8a57"/><stop offset="1" stop-color="#156b42"/></linearGradient><radialGradient id="og" cx=".35" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+  h+='<ellipse cx="200" cy="398" rx="150" ry="16" fill="#000" opacity=".18"/><rect x="180" y="340" width="40" height="52" rx="6" fill="#7a4a26"/><rect x="180" y="340" width="14" height="52" fill="#93603a"/>';
+  [[200,60,110,200],[200,120,150,290],[200,190,180,365]].forEach(([x,y,w,b])=>{h+=`<path d="M${x} ${y} L${x+w} ${b} Q${x} ${b+22} ${x-w} ${b} Z" fill="url(#tg)"/><path d="M${x} ${y} L${x-w} ${b} Q${x-w/2} ${b+12} ${x-w*0.3} ${b+14} Z" fill="#fff" opacity=".07"/>`});
+  h+='<path d="M95 205 Q200 245 300 200" fill="none" stroke="#f6e7b0" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><path d="M60 290 Q200 335 335 285" fill="none" stroke="#f6e7b0" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>';
+  for(let i=0;i<10;i++){const x=110+i*19,y=209+Math.sin(i)*10+i*1.5;h+=`<circle class="bulb" cx="${x}" cy="${y}" r="4" fill="${['#ffe08a','#ff8fa0','#9fd7ff'][i%3]}" style="animation-delay:${i*.12}s"/>`}
+  ORN.forEach(([x,y,c],i)=>{h+=`<g class="orn${done[i]?'':' off'}"><line x1="${x}" y1="${y-24}" x2="${x}" y2="${y-14}" stroke="#ddd" stroke-width="2"/><circle cx="${x}" cy="${y}" r="16" fill="${c}"/><circle cx="${x}" cy="${y}" r="16" fill="url(#og)"/><rect x="${x-5}" y="${y-19}" width="10" height="6" rx="2" fill="#c9a227"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Fredoka" font-size="15" font-weight="700" fill="${c==='#f6b93b'?'#3b2600':'#fff'}">${i+1}</text></g>`});
+  if(photo){
+    h+='<path class="star" d="M200 2 L216 38 L255 41 L225 66 L235 104 L200 84 L165 104 L175 66 L145 41 L184 38 Z" fill="#8a9a8f" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
+    h+=`<clipPath id="pc"><circle cx="200" cy="58" r="27"/></clipPath><g class="tphoto"><circle cx="200" cy="58" r="31" fill="#f6b93b"/><image href="${photo}" x="173" y="31" width="54" height="54" clip-path="url(#pc)" preserveAspectRatio="xMidYMid slice"/><g transform="translate(166 4) rotate(-16) scale(.42)">${HATG}</g></g>`;
+  }else h+='<path class="star" d="M200 22 L211 47 L238 49 L217 66 L224 92 L200 78 L176 92 L183 66 L162 49 L189 47 Z" fill="#8a9a8f" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
+  $('tree').innerHTML=h;
+  $('treewrap').classList.toggle('lit',n===8);$('certBtn').hidden=n<8;
+  $('pcount').textContent=n+'/8';$('pbar').style.width=(n/8*100)+'%';
+  $('pmsg').textContent=n===8?'🌟 Giỏi quá!':n>=4?'💪':'⭐';
+}
+
+/* stage card */
+function drawStage(){
+  const s=S[cur],words=full(cur).split(' ');
+  $('stage').innerHTML=`<div class="card">
+   ${done[cur]?'<span class="done-tag">✓ Đã treo châu</span>':''}
+   <span class="num">${cur+1}</span><span class="pic" aria-hidden="true">${s.pic}</span>
+   <div class="say" id="say">${words.map((w,i)=>`<span class="w" data-i="${i}">${esc(w)}</span>`).join(' ')}</div>
+   <p class="vn">${esc(s.vn)}</p>
+   <div class="gest">🤲 <b>Cử chỉ:</b> ${esc(s.g)}</div>
+   <div class="acts">
+     <button class="b-play" id="play">🔊 Nghe</button>
+     <button class="b-slow" id="slow">🐢 Chậm</button>
+     ${asrOn&&dict?`<button class="b-mic${listening?' rec':''}" id="mic">${listening?'🎙️ Đang nghe… bấm để dừng':'🎤 Con nói đi!'}</button>`:''}
+     <button class="b-ok" id="ok">⭐ Con nói được!</button>
+   </div>
+   <div class="heard" id="heard">${heardTxt?'Máy nghe được: <b>'+esc(heardTxt)+'</b>':''}</div>
+   <div class="nav"><button id="prev" ${cur===0?'disabled':''}>← Câu trước</button><button id="next">${cur===7?'Về câu 1':'Câu sau →'}</button></div>
+  </div>`;
+  $('play').onclick=()=>speak(spoken(cur),rate);
+  $('slow').onclick=()=>speak(spoken(cur),Math.max(0.7,rate-0.2));
+  $('ok').onclick=()=>award(cur);
+  $('prev').onclick=()=>go(cur-1);
+  $('next').onclick=()=>go(cur===7?0:cur+1);
+  if($('mic'))$('mic').onclick=toggleMic;
+}
+function drawList(){
+  $('list').innerHTML=S.map((s,i)=>`<button class="chip${i===cur?' cur':''}${done[i]?' ok':''}" data-i="${i}"><span class="n">${done[i]?'★':i+1}</span><span>${esc(full(i))}</span></button>`).join('');
+  $('list').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{go(+b.dataset.i);$('stage').scrollIntoView({behavior:'smooth',block:'nearest'})});
+}
+function go(i){if(i<0||i>7)return;stopMic();cur=i;heardTxt='';store.set('cur',cur);drawStage();drawList()}
+function award(i){
+  const first=!done[i];
+  if(first){done[i]=1;store.set('done',done)}
+  const all=done.every(Boolean);
+  const b=$('burst');
+  const PR=['Giỏi quá','Tuyệt vời','Siêu quá','Hay lắm','Xuất sắc'];
+  if(photo){b.innerHTML=`<div class="hero">${faceHTML()}<b>${esc(all?'Ngôi sao lớp C!':PR[i%PR.length]+', '+kid()+'!')}</b></div>`;b.classList.add('photo')}
+  else{b.textContent=all?'🌟🎄🌟':'⭐';b.classList.remove('photo')}
+  b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
+  drawTree();drawList();drawStage();
+  const g=gen;
+  if(all&&first){
+    const fin=()=>{if(g!==gen)return;speak('Yay! Merry Christmas'+(nameVal()?', '+nameVal():'')+'! You did it!',rate).then(()=>{if(g===gen)openCert()})};
+    if(sfxOn){party(9000);snow(60);jingle().then(fin)}
+    else fin();
+  }else{
+    if(sfxOn){party(1800);chime();snow(12)}
+    if(all)return;
+    setTimeout(()=>{
+      if(g!==gen||cur!==i)return;
+      for(let k=1;k<8;k++){const j=(i+k)%8;if(!done[j]){go(j);return}}
+    },1600);
+  }
+}
+
+/* music + lights */
+let ac=null,bus=null,sfxOn=store.get('sfx',true),partyT=null;
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function out(a){if(!bus){bus=a.createGain();bus.connect(a.destination)}return bus}
+function hush(){if(bus){try{bus.disconnect()}catch(e){}bus=null}}
+document.addEventListener('pointerdown',audio,{once:true});
+function bell(f,t,d,v=0.22){
+  const a=audio();if(!a)return;const s=a.currentTime+t;
+  [[1,v],[2.01,v*.35],[3.02,v*.12]].forEach(([m,g])=>{
+    const o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.value=f*m;
+    gn.gain.setValueAtTime(0,s);gn.gain.linearRampToValueAtTime(g,s+0.01);gn.gain.exponentialRampToValueAtTime(0.0008,s+d+0.5);
+    o.connect(gn).connect(out(a));o.start(s);o.stop(s+d+0.6);
+  });
+}
+function chime(){[523.25,659.25,783.99,1046.5].forEach((f,k)=>bell(f,k*0.09,0.4));bell(1567.98,0.42,0.6,0.12)}
+function jingle(){
+  const N={C:261.63,D:293.66,E:329.63,F:349.23,G:392,c:523.25};
+  const m='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2'.split(' ');
+  const beat=0.24;let t=0;
+  m.forEach(x=>{const n=x[0],d=parseFloat(x.slice(1))*beat;bell(N[n]*2,t,d*0.9,0.2);bell(N[n],t,d*0.9,0.07);t+=d});
+  [0,4,8,12].forEach(b=>bell(1318.5,b*beat*2,0.1,0.05));
+  return new Promise(r=>setTimeout(r,t*1000+300));
+}
+function party(ms){document.body.classList.add('party');$('treewrap').classList.add('party');clearTimeout(partyT);partyT=setTimeout(()=>{document.body.classList.remove('party');$('treewrap').classList.remove('party')},ms)}
+function snow(n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let k=0;k<n;k++){const f=document.createElement('span');f.className='flake';f.textContent=['❄','⭐','✨','❄'][k%4];f.style.left=Math.random()*100+'vw';f.style.animationDuration=(2.5+Math.random()*3)+'s';f.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(f);setTimeout(()=>f.remove(),7500)}
+}
+$('garland').innerHTML=Array.from({length:24},(_,k)=>`<i style="--c:${['#ff4d5e','#ffd34d','#5cc8ff','#7dff8a'][k%4]}"></i>`).join('');
+
+/* speech out */
+let enVoice=null;
+const VOICES=[['airy','Cô Mây'],['glassy','Cô Pha Lê'],['buttery','Cô Bơ'],['rounded','Cô Tròn']];
+let voice=store.get('voice','airy');
+function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));
+  const pref=[/aria/i,/jenny/i,/ana\b/i,/samantha/i,/google us english/i,/zira/i,/karen/i,/moira/i,/tessa/i,/female/i,/google uk english female/i];
+  for(const p of pref){const f=v.find(x=>p.test(x.name));if(f){enVoice=f;return}}
+  enVoice=v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null}catch(e){}}
+function drawVoices(){
+  $('voices').innerHTML=VOICES.map(([k,l])=>`<button data-v="${k}" class="${k===voice?'on':''}">${l}</button>`).join('');
+  $('voices').querySelectorAll('button').forEach(b=>b.onclick=()=>{voice=b.dataset.v;store.set('voice',voice);drawVoices();speak('Hello, little star! Merry Christmas!',rate)});
+}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+let hiT=[],spkId=0;
+function clearHi(){hiT.forEach(clearTimeout);hiT=[];document.querySelectorAll('#say .w.on').forEach(w=>w.classList.remove('on'))}
+function hiWords(ms){clearHi();const ws=[...document.querySelectorAll('#say .w')];if(!ws.length)return;const per=ms/ws.length;ws.forEach((w,i)=>{hiT.push(setTimeout(()=>w.classList.add('on'),i*per),setTimeout(()=>w.classList.remove('on'),i*per+per))})}
+function stopSpeech(){spkId++;clearHi();try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function speak(text,r){
+  const id=++spkId;
+  return new Promise(res=>{
+    const est=text.split(' ').length*480/r+300;hiWords(est);
+    if(tts){tts.speak(text,{language:'en',voice,rate:Math.max(0.7,Math.min(1.5,r))}).then(res,err=>{
+      /* bị thay bởi lần nói mới, bị dừng, hoặc đang dùng micro: không đọc chồng bằng giọng trình duyệt */
+      const code=err&&err.code;
+      if(id!==spkId||code==='busy'||code==='viewer_stopped'){res();return}
+      browserSpeak(text,r,res);
+    });return}
+    browserSpeak(text,r,res);
+  });
+}
+function browserSpeak(text,r,res){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=r;u.pitch=1.3;u.onend=()=>res();u.onerror=()=>res();speechSynthesis.speak(u)}catch(e){res()}
+}
+
+/* speech in */
+const norm=t=>t.toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
+function score(heard,i){
+  const target=norm(i===1?'my name is':S[i].en),h=norm(heard);
+  let hit=0;target.forEach(w=>{if(h.some(x=>x===w||(w.length>3&&x.startsWith(w.slice(0,4)))))hit++});
+  return hit/target.length;
+}
+function toggleMic(){listening?stopMic(true):startMic()}
+function startMic(){
+  if(!dict)return;heardTxt='';
+  stopSpeech();
+  dict.start().catch(err=>{
+    listening=false;clearTimeout(stopTimer);heardTxt='';
+    const code=err&&err.code||err;
+    if(code==='not_granted'){$('asr').checked=false;asrOn=false}
+    drawStage();
+    $('heard').textContent=code==='not_granted'?'Chưa được phép dùng micro. Ba mẹ chấm tay nhé.':'Không bật được micro, thử lại nhé.';
+  });
+  listening=true;drawStage();
+  clearTimeout(stopTimer);stopTimer=setTimeout(()=>stopMic(true),7000);
+}
+async function stopMic(evaluate){
+  clearTimeout(stopTimer);if(!listening)return;listening=false;
+  try{await dict.stop()}catch(e){}
+  if(evaluate)judge();else drawStage();
+}
+function judge(){
+  const sc=heardTxt?score(heardTxt,cur):0;
+  drawStage();
+  const el=$('heard');
+  if(!heardTxt){el.textContent='Máy chưa nghe rõ. Con nói to hơn một chút nhé!';return}
+  if(sc>=0.6){el.innerHTML='Máy nghe được: <b>'+esc(heardTxt)+'</b> — Đúng rồi! 🎉';const i=cur,g=gen;setTimeout(()=>{if(g===gen)award(i)},700)}
+  else el.innerHTML='Máy nghe được: <b>'+esc(heardTxt)+'</b> — Thử lại nha! (Nếu con nói đúng, ba mẹ bấm ⭐)';
+}
+
+/* show mode */
+let showing=false;
+async function showTime(){
+  if(showing){showing=false;$('showBtn').textContent='🎬 Diễn thử cả bài';return}
+  showing=true;$('showBtn').textContent='⏹ Dừng diễn thử';
+  for(let i=0;i<8&&showing;i++){
+    go(i);await speak(spoken(i),rate);if(!showing)break;
+    $('heard').innerHTML=(photo?`<img class="mini" src="${photo}" alt="">`:'👉 ')+'Đến lượt '+esc(kid())+' nói…';
+    await new Promise(r=>setTimeout(r,2600+S[i].en.split(' ').length*500));
+  }
+  showing=false;$('showBtn').textContent='🎬 Diễn thử cả bài';
+}
+
+/* settings */
+const SP=[[0.8,'Rùa 🐢'],[0.9,'Vừa'],[1,'Nhanh']];
+if(!SP.some(([v])=>v===rate))rate=0.9;
+function drawSpeed(){$('speed').innerHTML=SP.map(([v,l])=>`<button data-v="${v}" class="${v===rate?'on':''}">${l}</button>`).join('');$('speed').querySelectorAll('button').forEach(b=>b.onclick=()=>{rate=+b.dataset.v;store.set('rate',rate);drawSpeed()})}
+$('name').value=store.get('name','');
+$('name').addEventListener('input',()=>{store.set('name',$('name').value);drawStage();drawList()});
+$('asr').checked=false;
+$('asr').addEventListener('change',()=>{
+  asrOn=$('asr').checked;
+  if(asrOn&&!dict){$('asrNote').textContent='Chỗ đang mở trang này chưa có nhận diện giọng nói. Tính năng chỉ chạy khi trang được mở trên Claude (bằng Chrome/Edge trên máy tính hoặc ứng dụng Claude trên máy tính); mở file trực tiếp thì không có. Ba mẹ vẫn chấm tay được như bình thường.';$('asr').checked=false;asrOn=false}
+  if(!asrOn)stopMic();drawStage();
+});
+$('showBtn').onclick=showTime;
+let undoBak=null,undoT=null;
+function resetAll(){
+  gen++;
+  showing=false;$('showBtn').textContent='🎬 Diễn thử cả bài';
+  stopMic();stopSpeech();hush();
+  clearTimeout(partyT);document.body.classList.remove('party');$('treewrap').classList.remove('party','lit');
+  document.querySelectorAll('.flake').forEach(f=>f.remove());$('burst').classList.remove('go');$('modal').classList.remove('open');
+  undoBak=done.slice();
+  done=[0,0,0,0,0,0,0,0];store.set('done',done);
+  drawTree();go(0);
+  $('resetBtn').textContent='↶ Hoàn tác';
+  clearTimeout(undoT);undoT=setTimeout(()=>{undoBak=null;$('resetBtn').textContent='↺ Tập lại từ đầu'},6000);
+}
+$('resetBtn').onclick=()=>{
+  if(undoBak){done=undoBak;undoBak=null;clearTimeout(undoT);store.set('done',done);drawTree();drawList();drawStage();$('resetBtn').textContent='↺ Tập lại từ đầu';return}
+  resetAll();
+};
+
+/* photo + certificate */
+function drawPhotoUI(){
+  $('phPrev').style.display=photo?'block':'none';if(photo)$('phPrev').src=photo;
+  $('phDel').hidden=!photo;
+}
+$('phIn').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=360;
+    c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)*0.35,s,s,0,0,360,360);
+    URL.revokeObjectURL(url);
+    photo=c.toDataURL('image/jpeg',0.82);store.set('photo',photo);
+    drawPhotoUI();drawTree();
+    const b=$('burst');b.innerHTML=`<div class="hero">${faceHTML()}<b>${esc('Chào '+kid()+'!')}</b></div>`;b.classList.add('photo');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
+    if(sfxOn)chime();
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url)};
+  im.src=url;e.target.value='';
+});
+$('phDel').onclick=()=>{photo=null;try{localStorage.removeItem(NS+'photo')}catch(e){}drawPhotoUI();drawTree()};
+let certFrom=null;
+function closeCert(){
+  if(!$('modal').classList.contains('open'))return;
+  $('modal').classList.remove('open');
+  const back=certFrom&&certFrom!==document.body&&document.contains(certFrom)?certFrom:$('certBtn');
+  try{back.hidden?document.activeElement.blur():back.focus()}catch(e){}
+  certFrom=null;
+}
+function openCert(){
+  certFrom=document.activeElement;
+  const d=new Date(),ds=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+  $('cert').innerHTML=`<div style="font-size:28px">🎄🌟🎄</div><h2>Ngôi sao Giáng sinh</h2>
+   ${photo?faceHTML():'<div style="font-size:80px">⭐</div>'}
+   <p class="nm">${esc(nameVal()||'Bé ngoan lớp C')}</p>
+   <p>đã nói thật giỏi cả 8 câu tiếng Anh</p>
+   <div class="stars">⭐⭐⭐⭐⭐⭐⭐⭐</div>
+   <p style="color:#5b6b60;font-size:14px">Merry Christmas · ${ds}</p>
+   <button id="certClose">Đóng</button>`;
+  $('modal').classList.add('open');$('certClose').focus();
+  $('certClose').onclick=closeCert;
+}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeCert()});
+document.addEventListener('keydown',e=>{
+  if(!$('modal').classList.contains('open'))return;
+  if(e.key==='Escape')closeCert();
+  else if(e.key==='Tab'){e.preventDefault();$('certClose').focus()}
+});
+$('certBtn').onclick=openCert;
+drawPhotoUI();
+
+$('sfx').checked=sfxOn;
+$('sfx').addEventListener('change',()=>{sfxOn=$('sfx').checked;store.set('sfx',sfxOn);if(sfxOn){chime();party(1200)}});
+drawTree();drawStage();drawList();drawSpeed();drawVoices();
+
+/* capabilities */
+if(window.claude&&claude.use){
+  claude.use('tts').then(t=>{tts=t;if(!t)$('voiceNote').textContent='Trình xem này chỉ có giọng tiếng Anh sẵn trong máy, nên trang đã chọn giọng nữ trong và cao nhất có thể. Bốn nút giọng có thể nghe giống nhau.'}).catch(()=>{});
+  claude.use('dictation').then(d=>{
+    dict=d;if(!d)return;
+    d.onPartial(({text})=>{const el=$('heard');if(el&&listening)el.innerHTML='Đang nghe: <b>'+esc((heardTxt+' '+text).trim())+'</b>'});
+    d.onFinal(({text})=>{heardTxt=(heardTxt+' '+text).trim();if(listening&&score(heardTxt,cur)>=0.6)stopMic(true)});
+    d.onState(({state})=>{if(state==='idle'&&listening){listening=false;clearTimeout(stopTimer);judge()}});
+  }).catch(()=>{});
+}else{
+  $('voiceNote').textContent='Trang đang mở như một file thường nên chỉ dùng được giọng tiếng Anh sẵn trong máy. Bốn nút giọng sẽ nghe giống nhau. Mở trang trên Claude để có giọng cô giáo.';
+}
+}
+</script>
+</body>
