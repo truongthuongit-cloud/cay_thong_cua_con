@@ -60,8 +60,9 @@ Cài đặt khác:
 
 ## Giọng đọc và micro
 
-- **Giọng mẫu thu sẵn:** câu nào có file trong `audio/` thì trang phát file đó. Xem [audio/README.md](audio/README.md) để biết cần thu những câu nào và cách thêm vào.
-- Câu chưa có file thì trang dùng giọng tiếng Anh có sẵn của máy.
+- **Giọng mẫu Ava:** mọi câu và mọi từ đã có sẵn file trong `audio/`, đọc bằng giọng Ava (Microsoft Edge), nên điện thoại nào cũng nghe cùng một giọng tự nhiên. File được tạo một lần bằng `tools/make-voices.js` và lưu trong repo; trang không gọi dịch vụ nào lúc chạy. Xem [audio/README.md](audio/README.md) để tạo lại khi đổi câu.
+- **🐢 Chậm** đọc từng từ một, nghỉ giữa các từ.
+- Câu nào không có file thì trang dùng giọng tiếng Anh có sẵn của máy.
 - Khi mở trang dưới dạng artifact trên Claude, trang có thêm bốn giọng cô giáo của Claude và **nhận diện giọng nói**: bật "Máy tự nghe con nói" thì máy tự treo châu khi nghe đúng khoảng 60% số từ.
 
 ## Cấu trúc
@@ -74,7 +75,7 @@ HTML, CSS, JavaScript thuần, không cần build.
 | `be-trai/index.html`, `be-gai/index.html` | Trang của từng bé: chỉ khai báo `window.KID` (màu `kid`, tiền tố lưu trữ `ns`, dòng ghi nguồn `credit`, 8 câu `sentences`), thẻ xem trước khi gửi link và manifest |
 | `be-*/manifest.webmanifest`, `sw.js` | Thêm vào màn hình chính, dùng không cần mạng |
 | `img/` | Hình xem trước khi gửi link (`og-*.png`) và icon; vẽ lại bằng `tools/make-images.ps1` |
-| `audio/` | Giọng đọc mẫu thu sẵn |
+| `audio/` | Giọng đọc mẫu Ava: file câu, `words/` file từng từ; tạo lại bằng `tools/make-voices.js` |
 | `index.html` | Trang chọn bé khi mở file trực tiếp trên máy (trên Vercel link gốc chuyển sang bé trai) |
 
 Thêm bé mới: chép một thư mục `be-*`, đổi `kid`/`ns`/`sentences`, thêm màu cho `data-kid` mới trong `app.css`, thêm trang vào `CORE` của `sw.js`.

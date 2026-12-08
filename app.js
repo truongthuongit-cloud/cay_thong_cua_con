@@ -270,10 +270,15 @@ function drawVoices(){
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 
 const slug=t=>t.toLowerCase().replace(/[^a-z\s]/g,'').trim().replace(/\s+/g,'-');
-const samples={};               /* slug câu → tên file trong /audio */
+const samples={};               /* slug câu → file trong /audio */
+const wordFiles={};             /* từ → file trong /audio/words (cho nút Chậm) */
 function sampleFor(i){return samples[slug(S[i].en)]||null}
 fetch('../audio/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(list=>{
-  (Array.isArray(list)?list:[]).forEach(f=>{if(typeof f==='string'&&/^[a-z0-9-]+\.(mp3|m4a|aac|ogg|wav|webm)$/.test(f))samples[f.replace(/\.[a-z0-9]+$/,'')]=f});
+  (Array.isArray(list)?list:[]).forEach(f=>{
+    const m=typeof f==='string'&&f.match(/^(words\/)?([a-z0-9-]+)\.(mp3|m4a|aac|ogg|wav|webm)$/);
+    if(!m)return;
+    (m[1]?wordFiles:samples)[m[2]]=f;
+  });
   updVoiceNote();
 }).catch(()=>{});
 function updVoiceNote(){
@@ -308,28 +313,39 @@ function speakLine(i,r){
       if(i===1&&nameVal())browserSpeak(nameVal(),r,()=>res(id));   /* tên của con đọc bằng giọng máy */
       else res(id);
     };
+    a.onpause=()=>{if(id!==spkId)res(id)};   /* bị ngắt (bấm nút khác, chuyển câu) */
     a.onerror=fallback;
     a.play().catch(fallback);
   });
 }
 /* nút Chậm: đọc từng từ một, nghỉ giữa các từ, tô sáng đúng từ đang đọc.
-   Câu có file thu sẵn thì phát file chậm lại (không cắt được từng từ). */
+   Từ nào có file trong audio/words thì phát file (giọng mẫu), còn lại (như tên của con) đọc bằng giọng máy.
+   Câu có file câu nhưng thiếu file từng từ thì phát file câu chậm lại. */
 async function speakSlow(i){
-  if(sampleFor(i))return speakLine(i,0.6);
+  const words=spoken(i).split(' ');
+  const fixed=S[i].en.split(' ').length;               /* số từ của câu gốc, không kể tên con */
+  if(sampleFor(i)&&!words.slice(0,fixed).every(w=>wordFiles[slug(w)]))return speakLine(i,0.6);
   stopSpeech();const id=spkId;
-  const words=spoken(i).split(' '),r=Math.max(0.6,rate-0.2);
+  const r=Math.max(0.6,rate-0.2);
   const mark=k=>document.querySelectorAll('#say .w').forEach((w,j)=>w.classList.toggle('on',j===k));
   for(let k=0;k<words.length;k++){
     if(id!==spkId)return id;
     mark(k);
     await sayWord(words[k],r,id);
     if(id!==spkId)return id;
-    await new Promise(res=>setTimeout(res,450));
+    await new Promise(res=>setTimeout(res,350));
   }
   if(id===spkId)mark(-1);
   return id;
 }
 function sayWord(w,r,id){
+  const f=wordFiles[slug(w)];
+  if(f)return new Promise(res=>{
+    const a=new Audio('../audio/'+f);sampleAudio=a;
+    const done=()=>res();
+    a.onended=done;a.onpause=()=>{if(id!==spkId)res()};a.onerror=()=>{if(id!==spkId)return res();browserSpeak(w,r,res)};
+    a.play().catch(()=>{if(id!==spkId)return res();browserSpeak(w,r,res)});
+  });
   return new Promise(res=>{
     if(tts){tts.speak(w,{language:'en',voice,rate:Math.max(0.7,r)}).then(res,err=>{
       const code=err&&err.code;
