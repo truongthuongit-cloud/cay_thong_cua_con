@@ -62,7 +62,7 @@ Cài đặt khác:
 
 ## Cấu trúc
 
-Mỗi trang nằm gọn trong một file HTML (HTML, CSS, JavaScript thuần), không cần build. Mở trực tiếp file trong trình duyệt cũng chạy được. Hai file giống nhau, chỉ khác danh sách câu `S`, tiền tố lưu trữ `NS` và dòng ghi nguồn ở cuối trang; sửa giao diện thì nhớ sửa cả hai.
+Mỗi trang nằm gọn trong một file HTML (HTML, CSS, JavaScript thuần), không cần build. Mở trực tiếp file trong trình duyệt cũng chạy được. Hai file giống nhau, chỉ khác danh sách câu `S`, tiền tố lưu trữ `NS`, dòng ghi nguồn ở cuối trang và màu (trang bé gái nền hồng); sửa giao diện thì nhớ sửa cả hai.
 
 ## Deploy
 
