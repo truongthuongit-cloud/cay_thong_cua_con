@@ -230,6 +230,15 @@ function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioConte
 function out(a){if(!bus){bus=a.createGain();bus.connect(a.destination)}return bus}
 function hush(){if(bus){try{bus.disconnect()}catch(e){}bus=null}}
 document.addEventListener('pointerdown',audio,{once:true});
+/* iPhone/iPad chỉ cho giọng máy nói nếu lần nói đầu tiên bắt đầu ngay khi người dùng chạm.
+   Tên của con được đọc sau khi file giọng mẫu phát xong (không còn trong lúc chạm), nên "mở khoá" giọng máy
+   bằng một câu im lặng ở lần chạm đầu tiên. */
+let ttsPrimed=false;
+function primeTTS(){
+  if(ttsPrimed)return;
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u);ttsPrimed=true}catch(e){}
+}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,primeTTS,true));
 function bell(f,t,d,v=0.22){
   const a=audio();if(!a)return;const s=a.currentTime+t;
   [[1,v],[2.01,v*.35],[3.02,v*.12]].forEach(([m,g])=>{
@@ -373,7 +382,8 @@ function browserSpeak(text,r,res){
   /* có máy không có giọng tiếng Anh hoặc không báo "đọc xong": tự coi là xong sau một lúc để trang không bị treo */
   let fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(t);res()};
   const t=setTimeout(end,text.split(' ').length*700/r+2500);
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=r;u.pitch=1.3;u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch(e){end()}
+  /* chỉ huỷ khi đang có câu khác: trên Safari, huỷ rồi nói ngay có thể làm mất luôn câu mới */
+  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=r;u.pitch=1.3;u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch(e){end()}
 }
 
 /* ---------- thu giọng con rồi phát lại ---------- */
