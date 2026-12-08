@@ -67,7 +67,7 @@ document.body.insertAdjacentHTML('afterbegin',`
     <div class="box">
       <h3>Tốc độ đọc</h3>
       <div class="speed" id="speed"></div>
-      <p>Nút “Chậm” trên thẻ luôn đọc chậm hơn mức này.</p>
+      <p>Nút “Chậm” trên thẻ đọc từng từ một, nghỉ giữa các từ, để con nghe rõ và nói theo.</p>
     </div>
     <div class="box">
       <h3>Dùng không cần mạng</h3>
@@ -177,7 +177,7 @@ function drawStage(){
    <div class="nav"><button id="prev" ${cur===0?'disabled':''}>← Câu trước</button><button id="next">${cur===7?'Về câu 1':'Câu sau →'}</button></div>
   </div>`;
   $('play').onclick=()=>speakLine(cur,rate);
-  $('slow').onclick=()=>speakLine(cur,Math.max(0.7,rate-0.2));
+  $('slow').onclick=()=>speakSlow(cur);
   $('ok').onclick=()=>award(cur);
   $('prev').onclick=()=>go(cur-1);
   $('next').onclick=()=>go(cur===7?0:cur+1);
@@ -310,6 +310,33 @@ function speakLine(i,r){
     };
     a.onerror=fallback;
     a.play().catch(fallback);
+  });
+}
+/* nút Chậm: đọc từng từ một, nghỉ giữa các từ, tô sáng đúng từ đang đọc.
+   Câu có file thu sẵn thì phát file chậm lại (không cắt được từng từ). */
+async function speakSlow(i){
+  if(sampleFor(i))return speakLine(i,0.6);
+  stopSpeech();const id=spkId;
+  const words=spoken(i).split(' '),r=Math.max(0.6,rate-0.2);
+  const mark=k=>document.querySelectorAll('#say .w').forEach((w,j)=>w.classList.toggle('on',j===k));
+  for(let k=0;k<words.length;k++){
+    if(id!==spkId)return id;
+    mark(k);
+    await sayWord(words[k],r,id);
+    if(id!==spkId)return id;
+    await new Promise(res=>setTimeout(res,450));
+  }
+  if(id===spkId)mark(-1);
+  return id;
+}
+function sayWord(w,r,id){
+  return new Promise(res=>{
+    if(tts){tts.speak(w,{language:'en',voice,rate:Math.max(0.7,r)}).then(res,err=>{
+      const code=err&&err.code;
+      if(id!==spkId||code==='busy'||code==='viewer_stopped')return res();
+      browserSpeak(w,r,res);
+    });return}
+    browserSpeak(w,r,res);
   });
 }
 function speak(text,r){
