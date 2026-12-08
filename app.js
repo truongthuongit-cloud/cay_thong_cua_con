@@ -233,11 +233,18 @@ document.addEventListener('pointerdown',audio,{once:true});
 /* iPhone/iPad chỉ cho giọng máy nói nếu lần nói đầu tiên bắt đầu ngay khi người dùng chạm.
    Tên của con được đọc sau khi file giọng mẫu phát xong (không còn trong lúc chạm), nên "mở khoá" giọng máy
    bằng một câu im lặng ở lần chạm đầu tiên. */
-let ttsPrimed=false;
+let ttsPrimed=false,priming=false;
 function primeTTS(){
-  if(ttsPrimed)return;
-  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u);ttsPrimed=true}catch(e){}
+  if(ttsPrimed||priming)return;
+  try{
+    const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';
+    u.onend=()=>{priming=false;ttsPrimed=true};u.onerror=()=>{priming=false};   /* chưa nói được thì lần chạm sau thử lại */
+    priming=true;speechSynthesis.speak(u);
+    setTimeout(()=>{priming=false},1500);                      /* có máy không báo xong câu rỗng */
+  }catch(e){priming=false}
 }
+/* dừng giọng máy, nhưng không huỷ câu mở khoá (huỷ nó thì iPhone coi như chưa mở khoá) */
+function cancelTTS(){try{if(!priming&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,primeTTS,true));
 function bell(f,t,d,v=0.22){
   const a=audio();if(!a)return;const s=a.currentTime+t;
@@ -303,13 +310,16 @@ function clearHi(){hiT.forEach(clearTimeout);hiT=[];document.querySelectorAll('#
 function hiWords(ms){clearHi();const ws=[...document.querySelectorAll('#say .w')];if(!ws.length)return;const per=ms/ws.length;ws.forEach((w,i)=>{hiT.push(setTimeout(()=>w.classList.add('on'),i*per),setTimeout(()=>w.classList.remove('on'),i*per+per))})}
 function stopSpeech(){
   spkId++;clearHi();
-  try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+  try{tts&&tts.stop()}catch(e){}cancelTTS();
   if(sampleAudio){sampleAudio.pause();sampleAudio=null}
   if(mineAudio){mineAudio.pause();mineAudio=null}
 }
 /* đọc một câu của bài; promise trả về id lượt đọc để biết có bị ngắt giữa chừng không */
+/* câu có tên của con: tên không có file giọng mẫu, nên đọc cả câu bằng giọng máy và bắt đầu ngay khi bấm
+   (iPhone chặn giọng máy nếu nó bắt đầu sau khi file giọng mẫu phát xong) */
+const withName=i=>i===1&&!!nameVal();
 function speakLine(i,r){
-  const f=sampleFor(i);
+  const f=withName(i)?null:sampleFor(i);
   if(!f)return speak(spoken(i),r);
   stopSpeech();const id=spkId;
   return new Promise(res=>{
@@ -319,8 +329,7 @@ function speakLine(i,r){
     a.onplaying=()=>{if(id===spkId&&isFinite(a.duration))hiWords(a.duration*1000/r)};
     a.onended=()=>{
       if(id!==spkId)return res(id);
-      if(i===1&&nameVal())browserSpeak(nameVal(),r,()=>res(id));   /* tên của con đọc bằng giọng máy */
-      else res(id);
+      res(id);
     };
     a.onpause=()=>{if(id!==spkId)res(id)};   /* bị ngắt (bấm nút khác, chuyển câu) */
     a.onerror=fallback;
@@ -333,22 +342,23 @@ function speakLine(i,r){
 async function speakSlow(i){
   const words=spoken(i).split(' ');
   const fixed=S[i].en.split(' ').length;               /* số từ của câu gốc, không kể tên con */
-  if(sampleFor(i)&&!words.slice(0,fixed).every(w=>wordFiles[slug(w)]))return speakLine(i,0.6);
+  const dev=withName(i);                                 /* câu có tên: mọi từ đọc bằng giọng máy, từ đầu tiên bắt đầu ngay khi bấm */
+  if(!dev&&sampleFor(i)&&!words.slice(0,fixed).every(w=>wordFiles[slug(w)]))return speakLine(i,0.6);
   stopSpeech();const id=spkId;
   const r=Math.max(0.6,rate-0.2);
   const mark=k=>document.querySelectorAll('#say .w').forEach((w,j)=>w.classList.toggle('on',j===k));
   for(let k=0;k<words.length;k++){
     if(id!==spkId)return id;
     mark(k);
-    await sayWord(words[k],r,id);
+    await sayWord(words[k],r,id,dev);
     if(id!==spkId)return id;
     await new Promise(res=>setTimeout(res,350));
   }
   if(id===spkId)mark(-1);
   return id;
 }
-function sayWord(w,r,id){
-  const f=wordFiles[slug(w)];
+function sayWord(w,r,id,dev){
+  const f=dev?null:wordFiles[slug(w)];
   if(f)return new Promise(res=>{
     const a=new Audio('../audio/'+f);sampleAudio=a;
     const done=()=>res();
@@ -383,7 +393,7 @@ function browserSpeak(text,r,res){
   let fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(t);res()};
   const t=setTimeout(end,text.split(' ').length*700/r+2500);
   /* chỉ huỷ khi đang có câu khác: trên Safari, huỷ rồi nói ngay có thể làm mất luôn câu mới */
-  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=r;u.pitch=1.3;u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch(e){end()}
+  try{cancelTTS();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=r;u.pitch=1.3;u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch(e){end()}
 }
 
 /* ---------- thu giọng con rồi phát lại ---------- */
