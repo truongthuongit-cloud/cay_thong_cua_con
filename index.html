@@ -12,7 +12,8 @@
    PICTURE: a large SVG pine with 8 ornament hooks, star lights up at 8/8.
    COLOUR and TYPE: pine green field, snow white, berry red, gold accent; Fredoka + Nunito.
    LAYOUT: tree + current sentence card on top, 8 sentence chips below, settings at the end. */
-:root{color-scheme:light dark;--bg:light-dark(#0f5a3c,#06291c);--bg2:light-dark(#0b4a31,#041d14);--card:light-dark(#fffaf2,#132f24);--ink:light-dark(#1d2a22,#f4efe4);--soft:light-dark(#5b6b60,#a9bdb0);--snow:#fff;--red:#d7263d;--gold:#f6b93b;--line:light-dark(#eadfcf,#24483a)}
+/* trang bé trai: nền xanh dương */
+:root{color-scheme:light dark;--bg:light-dark(#1f5fae,#0b2547);--bg2:light-dark(#184c8c,#071a33);--card:light-dark(#f5f9ff,#13243d);--ink:light-dark(#18263a,#eef4fb);--soft:light-dark(#56657a,#a9bccf);--snow:#fff;--red:#d7263d;--gold:#f6b93b;--line:light-dark(#d8e4f3,#24405f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--snow);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -28,7 +29,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <style>
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,40px);align-items:center}
 .head h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-.head p{margin:0;color:#d6efe2}
+.head p{margin:0;color:#dbe9fb}
 .treewrap{position:relative;aspect-ratio:1/1.1;max-height:520px;margin:0 auto;width:100%}
 .treewrap svg{width:100%;height:100%;display:block}
 .orn{transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s;transform-box:fill-box;transform-origin:center}
@@ -44,12 +45,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 @keyframes flash{0%{opacity:1}100%{opacity:.1}}
 @keyframes glow{to{filter:brightness(1.6) drop-shadow(0 0 8px #fff)}}
 .garland{position:fixed;left:0;right:0;top:0;height:26px;display:flex;justify-content:space-around;pointer-events:none;z-index:15;opacity:0;transition:opacity .3s}
-.garland::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:#2b5d44}
+.garland::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:#1b3f6e}
 .garland i{width:12px;height:16px;border-radius:50% 50% 45% 45%;margin-top:6px;background:var(--c);box-shadow:0 0 12px var(--c);animation:flash .7s ease-in-out infinite alternate}
 .garland i:nth-child(2n){animation-delay:.35s}
 body.party .garland{opacity:1}
 body.party{animation:bgflash 1.4s ease-in-out infinite alternate}
-@keyframes bgflash{to{background:light-dark(#137049,#0a3a28)}}
+@keyframes bgflash{to{background:light-dark(#2a70c4,#0f3160)}}
 .flake{position:fixed;top:-30px;z-index:16;pointer-events:none;font-size:22px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 .prog{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:800}
@@ -83,19 +84,19 @@ body.party{animation:bgflash 1.4s ease-in-out infinite alternate}
 .say .w{display:inline-block;border-radius:8px;padding:0 2px;transition:background .2s}
 .say .w.on{background:#ffe08a;color:#1d2a22}
 .vn{color:var(--soft);margin:0 0 4px}
-.gest{background:light-dark(#eef7f1,#1b3d30);border-radius:14px;padding:10px 14px;margin:12px 0 16px;font-size:15px}
+.gest{background:light-dark(#eaf2fd,#1a3354);border-radius:14px;padding:10px 14px;margin:12px 0 16px;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .b-play{background:var(--red);color:#fff;flex:1 1 150px}
 .b-slow{background:light-dark(#fde7ea,#3a1d22);color:light-dark(#9d1328,#ffb3bd);flex:1 1 120px}
 .b-ok{background:var(--gold);color:#3b2600;flex:1 1 100%;font-size:20px;min-height:60px}
-.b-mic{background:#1f7a52;color:#fff;flex:1 1 100%;min-height:60px;font-size:19px}
+.b-mic{background:#1f6fbf;color:#fff;flex:1 1 100%;min-height:60px;font-size:19px}
 .b-mic.rec{background:var(--red);animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(215,38,61,.25)}}
 .heard{min-height:24px;margin-top:10px;font-size:15px;color:var(--soft)}
 .heard b{color:var(--ink)}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
-.nav button{background:light-dark(#efe7da,#21443a);color:var(--ink);flex:1}
-.done-tag{position:absolute;top:18px;right:18px;background:#1f7a52;color:#fff;border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px}
+.nav button{background:light-dark(#e3ecf8,#213a5c);color:var(--ink);flex:1}
+.done-tag{position:absolute;top:18px;right:18px;background:#1f6fbf;color:#fff;border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px}
 .burst{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;font-size:120px;opacity:0;z-index:20}
 .burst.go{animation:pop 1s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4)}}
@@ -107,15 +108,15 @@ body.party{animation:bgflash 1.4s ease-in-out infinite alternate}
 .face svg{position:absolute;left:-6%;top:-38%;width:78%;transform:rotate(-18deg)}
 .hero b{font:700 clamp(28px,6vw,44px) Fredoka,sans-serif;color:#fff;background:var(--red);padding:4px 22px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .mini{width:36px;height:36px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);vertical-align:middle;margin-right:6px}
-.modal{position:fixed;inset:0;background:rgba(4,25,17,.75);display:none;place-items:center;z-index:30;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(5,16,35,.75);display:none;place-items:center;z-index:30;padding:16px}
 .modal.open{display:grid}
-.cert{background:#fffaf2;color:#1d2a22;border-radius:28px;padding:28px 22px;max-width:440px;width:100%;text-align:center;border:8px double #d7263d;position:relative}
-.cert h2{font-family:Fredoka;font-size:clamp(26px,6vw,34px);line-height:1.1;margin:8px 0;color:#0f5a3c}
+.cert{background:#f5f9ff;color:#18263a;border-radius:28px;padding:28px 22px;max-width:440px;width:100%;text-align:center;border:8px double #d7263d;position:relative}
+.cert h2{font-family:Fredoka;font-size:clamp(26px,6vw,34px);line-height:1.1;margin:8px 0;color:#1f5fae}
 .cert .face{margin:26px auto 8px;width:170px}
 .cert .stars{font-size:26px;letter-spacing:2px;margin:6px 0}
 .cert p{margin:4px 0}
 .cert .nm{font:700 30px Fredoka,sans-serif;color:#d7263d}
-.cert button{margin-top:14px;background:#0f5a3c;color:#fff}
+.cert button{margin-top:14px;background:#1f5fae;color:#fff}
 </style>
 
 <style>
@@ -146,7 +147,7 @@ body.party{animation:bgflash 1.4s ease-in-out infinite alternate}
 .set .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .box{background:rgba(255,255,255,.08);border-radius:20px;padding:18px}
 .box h3{margin:0 0 8px;font-family:Fredoka;font-size:20px}
-.box p{margin:6px 0 0;font-size:15px;color:#cfe5d8}
+.box p{margin:6px 0 0;font-size:15px;color:#d6e6fa}
 label.l{display:block;font-weight:700;margin-bottom:6px}
 input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.15);color:#fff}
 .sw{display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer;min-height:44px}
@@ -154,7 +155,7 @@ input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border
 .speed{display:flex;gap:8px;flex-wrap:wrap}
 .speed button{background:rgba(255,255,255,.14);color:#fff;min-width:70px}
 .speed button.on{background:var(--gold);color:#3b2600}
-.foot{font-size:14px;color:#a9cbb8;margin-top:18px}
+.foot{font-size:14px;color:#b9d2f0;margin-top:18px}
 </style>
 
 <section class="band set">
