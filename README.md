@@ -4,10 +4,10 @@ Trang web nhỏ giúp bé (khoảng 4 tuổi) tập nói 8 câu tiếng Anh cho 
 
 Có hai trang, mỗi trang một bài 8 câu:
 
-| Trang | Link | File |
-|-------|------|------|
-| Bé trai | https://caythongcuacon.vercel.app/be-trai/ | `be-trai/index.html` |
-| Bé gái | https://caythongcuacon.vercel.app/be-gai/ | `be-gai/index.html` |
+| Trang | Link | File | Màu |
+|-------|------|------|-----|
+| Bé trai | https://caythongcuacon.vercel.app/be-trai/ | `be-trai/index.html` | Xanh dương |
+| Bé gái | https://caythongcuacon.vercel.app/be-gai/ | `be-gai/index.html` | Hồng |
 
 Link gốc https://caythongcuacon.vercel.app tự chuyển sang trang bé trai, link cũ `/be-2/` tự chuyển sang `/be-gai/` (khai báo trong `vercel.json`).
 
@@ -52,7 +52,8 @@ Câu tiếng Anh theo bài của Teacher Emie, lớp C.
 
 Cài đặt khác:
 
-- **Ngày diễn:** trang hiện "Còn N ngày nữa là diễn!". Mỗi ngày con nói được đủ 8 câu (bấm ⭐ cho từng câu, kể cả câu đã treo châu) là hái một **ngôi sao chăm chỉ** và mở bằng khen. Cây thông giữ nguyên các quả châu, chỉ xóa khi bấm "Tập lại từ đầu".
+- **Ngày diễn:** chọn ngày, đầu trang hiện "🎭 Còn N ngày nữa là diễn!".
+- **Sao chăm chỉ:** mỗi ngày con nói được đủ 8 câu (bấm ⭐ cho từng câu, kể cả câu đã treo châu) là hái một sao và mở bằng khen ghi "Ngôi sao chăm chỉ thứ N". Dưới cây hiện số câu đã nói trong ngày. Cây thông giữ nguyên các quả châu, chỉ xóa khi bấm "Tập lại từ đầu".
 - **Ảnh của con:** ảnh nằm trên đỉnh cây, đội mũ Noel, hiện lên chúc mừng và in trên bằng khen. Ảnh chỉ lưu trong trình duyệt của máy đang dùng, không tải lên đâu cả.
 - **Tốc độ đọc, nhạc và đèn** chọn được ở phần cài đặt.
 - **Dùng không cần mạng:** mở link một lần là máy lưu lại. Có thể thêm vào màn hình chính như một app (Android: nút "Thêm vào màn hình chính"; iPhone: Safari → Chia sẻ → "Thêm vào MH chính").
@@ -80,7 +81,7 @@ Thêm bé mới: chép một thư mục `be-*`, đổi `kid`/`ns`/`sentences`, t
 
 ## Deploy
 
-Trang được deploy lên Vercel dạng static site, **deploy tay từ máy** (push lên GitHub không tự deploy, vì repo dùng chuẩn SHA-256 mà Vercel chưa clone được). Sau khi sửa, chạy trong thư mục repo:
+Trang được deploy lên Vercel (project `cay_thong_cua_con`, gói Hobby miễn phí) dạng static site, **deploy tay từ máy**. Repo không nối với Vercel, vì repo dùng chuẩn SHA-256 mà Vercel chưa clone được, nên push lên GitHub không tự deploy. Sau khi sửa, chạy trong thư mục repo:
 
 ```powershell
 vercel deploy --prod
